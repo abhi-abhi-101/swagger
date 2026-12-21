@@ -1,0 +1,97 @@
+name: strictly-ci
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+permissions:
+  contents: read
+env:
+  STRICTLY_REPO: https://github.com/abhi-abhi-101/strictly.git
+  STRICTLY_SHA: 4ddc08e44192c64e7a3a0bf65951702983ae5975
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install
+        run: npm install --ignore-scripts --legacy-peer-deps
+      - name: Build
+        run: npm run build
+      - name: Unit tests
+        run: npm test
+      - name: End-to-end tests
+        run: npm run test:e2e
+  strictly-ratchet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install
+        run: npm install --ignore-scripts --legacy-peer-deps
+      - name: Build the strictly tool
+        run: |
+          git clone --quiet "$STRICTLY_REPO" .strictly-tool
+          git -C .strictly-tool checkout --quiet --detach "$STRICTLY_SHA"
+          npm ci --prefix .strictly-tool --ignore-scripts
+          npm run build --prefix .strictly-tool
+      - name: Check the strict files
+        run: node .strictly-tool/dist/cli.js ratchet-check --repo-dir . --tsconfig tsconfig.build.json
+  strictly-proof:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install
+        run: npm install --ignore-scripts --legacy-peer-deps
+      - name: Build the strictly tool
+        run: |
+          git clone --quiet "$STRICTLY_REPO" .strictly-tool
+          git -C .strictly-tool checkout --quiet --detach "$STRICTLY_SHA"
+          npm ci --prefix .strictly-tool --ignore-scripts
+          npm run build --prefix .strictly-tool
+      - name: Prove the claim in the pull request
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          claim=$(printf '%s\n' "$PR_BODY" | grep -oE '<!-- strictly:claim item=[^ ]+ tier=(A|B) base=[0-9a-f]{40} -->' | head -n 1 || true)
+          if [ -z "$claim" ]; then
+            echo "Not a crew pull request, so there is nothing to prove." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          claimed=$(printf '%s\n' "$claim" | sed -E 's/.* tier=(A|B) .*/\1/')
+          base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          code=0
+          node .strictly-tool/dist/cli.js prove --repo-dir . --base "$base" --head "$HEAD_SHA" --tsconfig tsconfig.build.json --json proof.json || code=$?
+          if [ ! -s proof.json ]; then
+            echo "The proof could not run (exit $code)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          actual=$(node -e 'const p = JSON.parse(require("node:fs").readFileSync("proof.json", "utf8")); process.stdout.write(p.kind === "full" ? p.result.tier : "BLOCKED")')
+          echo "Claimed tier $claimed, proved tier $actual against $base." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$actual" = "BLOCKED" ] || [ "$actual" = "C" ]; then
+            echo "The change does not pass the proof." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if [ "$claimed" = "A" ] && [ "$actual" != "A" ]; then
+            echo "The pull request claims tier A, but the proof gives tier $actual." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "The claim holds." | tee -a "$GITHUB_STEP_SUMMARY"

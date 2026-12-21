@@ -1,1 +1,1 @@
-{ "noImplicitAny": [], "strictNullChecks": [] }
+{ "noImplicitAny": ["lib/extra/swagger-shim.ts"], "strictNullChecks": [] }

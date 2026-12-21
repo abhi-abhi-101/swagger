@@ -80,7 +80,7 @@ export const mergePluginOptions = (
       pluginDebugLogger.warn(
         `Skipping ${key} option ".ts" because it can cause unwanted behaviour.`
       );
-      options[key] = options[key].filter((pattern) => pattern !== '.ts');
+      options[key] = options[key].filter((pattern: string) => pattern !== '.ts');
       if (options[key].length == 0) {
         delete options[key];
       }

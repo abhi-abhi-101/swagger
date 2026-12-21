@@ -13,7 +13,7 @@ permissions:
   contents: read
 env:
   STRICTLY_REPO: https://github.com/abhi-abhi-101/strictly.git
-  STRICTLY_SHA: 4ddc08e44192c64e7a3a0bf65951702983ae5975
+  STRICTLY_SHA: 25c7d5962bdf10801c13e40b0e34b87c7219079b
 jobs:
   build-test:
     runs-on: ubuntu-latest

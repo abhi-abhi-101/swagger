@@ -15,6 +15,10 @@ import {
   setMappedTypeClassName
 } from './mapped-types.utils.js';
 
+type WithMetadataFactory = {
+  [METADATA_FACTORY_NAME]?: () => Record<string, unknown>;
+};
+
 const modelPropertiesAccessor = new ModelPropertiesAccessor();
 
 /**
@@ -50,7 +54,7 @@ export function PickType<T, K extends keyof T>(
     clonePluginMetadataFactory(
       PickTypeClass as Type<unknown>,
       classRef.prototype,
-      (metadata: Record<string, any>) => pick(metadata, keys)
+      (metadata: Record<string, unknown>) => pick(metadata, keys)
     );
 
     fields.forEach((propertyKey) => {
@@ -67,8 +71,10 @@ export function PickType<T, K extends keyof T>(
       );
     });
 
-    if (PickTypeClass[METADATA_FACTORY_NAME]) {
-      const pluginMetadata = PickTypeClass[METADATA_FACTORY_NAME]();
+    if ((PickTypeClass as Type<unknown> & WithMetadataFactory)[METADATA_FACTORY_NAME]) {
+      const pluginMetadata = (
+        PickTypeClass as Type<unknown> & WithMetadataFactory
+      )[METADATA_FACTORY_NAME]();
       Object.keys(pluginMetadata).forEach((key) => {
         if (!fields.includes(key)) {
           const decoratorFactory = ApiProperty(pluginMetadata[key]);

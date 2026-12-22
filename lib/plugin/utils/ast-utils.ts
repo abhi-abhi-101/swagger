@@ -301,7 +301,7 @@ export function getTsDocTagsOfNode(node: Node, typeChecker: TypeChecker) {
 export function getTsDocErrorsOfNode(node: Node) {
   const docComment = getDocComment(node);
 
-  const tagResults = [];
+  const tagResults: { status: number; description: string }[] = [];
   const errorParsingRegex = /{(\d+)}\s*(.*)/;
 
   const introspectTsDocTags = (docComment: DocComment) => {
@@ -338,7 +338,7 @@ export function getTsDocErrorsOfNode(node: Node) {
   return tagResults;
 }
 
-export function getDecoratorArguments(decorator: Decorator) {
+export function getDecoratorArguments(decorator: Decorator): ts.NodeArray<ts.Expression> | [] {
   const callExpression = decorator.expression;
   return (callExpression && (callExpression as CallExpression).arguments) || [];
 }

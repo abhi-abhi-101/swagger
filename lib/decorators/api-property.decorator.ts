@@ -146,7 +146,7 @@ export function createApiPropertyDecorator(
   // Recorded so that the CLI plugin metadata of a subclass re-declaring the
   // property can tell the options set here from the ones the plugin inferred
   const explicitOptions = Object.keys(options).filter(
-    (option) => options[option] !== undefined
+    (option) => (options as ApiPropertyOptions & Record<string, unknown>)[option] !== undefined
   );
   return (target: object, propertyKey: string | symbol) => {
     decorator(target, propertyKey);

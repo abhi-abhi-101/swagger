@@ -21,7 +21,7 @@ export function isEsmOutputFile(
   options?: PluginOptions
 ): boolean {
   if (options?.esmCompatibleWasConfigured) {
-    return options.esmCompatible;
+    return options.esmCompatible!;
   }
 
   if (sourceFile.impliedNodeFormat !== undefined) {

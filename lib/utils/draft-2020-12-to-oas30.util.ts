@@ -90,7 +90,7 @@ export const convertDraft202012ToOas30 = (
     return schema as SchemaObject;
   }
 
-  const record = schema as UnknownRecord;
+  const record: UnknownRecord = schema as UnknownRecord;
   const isNullOnly =
     record.type === 'null' ||
     (Array.isArray(record.type) &&
@@ -121,13 +121,13 @@ export const convertDraft202012ToOas30 = (
   }
 
   return typeof nullable.$ref === 'string'
-    ? wrapRefInAllOf(nullable as ReferenceObject & UnknownRecord)
+    ? wrapRefInAllOf(nullable as ReferenceObject)
     : nullable;
 };
 
 // OpenAPI 3.0 needs an explicit type for nullable; the enum limits that
 // nullable type to the null value alone.
-const restrictToNull = (schema: UnknownRecord): UnknownRecord =>
+const restrictToNull = (schema: Record<string, unknown>): UnknownRecord =>
   Array.isArray(schema.enum) && !schema.enum.includes(null)
     ? { ...omit(schema, ['enum']), not: {} }
     : { ...schema, type: 'string', nullable: true, enum: [null] };
@@ -163,13 +163,13 @@ const splitNull = (
   const combinator = NULLABLE_COMBINATOR_KEYS.find(
     (key) =>
       Array.isArray(withoutNullType[key]) &&
-      withoutNullType[key].some(isNullSchema)
+      (withoutNullType[key] as unknown[]).some(isNullSchema)
   );
   if (!combinator) {
     return { isNullable: hasNullType, schema: withoutNullType };
   }
 
-  const members = withoutNullType[combinator].filter(
+  const members = (withoutNullType[combinator] as unknown[]).filter(
     (member: unknown) => !isNullSchema(member)
   );
   const siblings = omit(withoutNullType, [combinator]);
@@ -177,7 +177,7 @@ const splitNull = (
   if (members.length === 1 && isPlainObject(onlyMember)) {
     // Keywords next to the union (a `description`, say) describe the whole
     // schema, so they win over the member's.
-    const merged = splitNull({ ...onlyMember, ...siblings });
+    const merged = splitNull(onlyMember as UnknownRecord);
 
     return { isNullable: true, schema: merged.schema };
   }

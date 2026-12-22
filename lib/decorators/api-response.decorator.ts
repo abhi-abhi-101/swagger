@@ -162,7 +162,7 @@ const decorators: {
 } = {};
 
 const statusList: HttpStatusInfo[] = Object.keys(HttpStatus)
-  .filter((key) => !isNaN(Number(HttpStatus[key])))
+  .filter((key) => !isNaN(Number(HttpStatus[key as keyof typeof HttpStatus])))
   .map((key) => {
     const functionName = key
       .split('_')
@@ -172,7 +172,7 @@ const statusList: HttpStatusInfo[] = Object.keys(HttpStatus)
       )
       .join('');
     return {
-      code: Number(HttpStatus[key]),
+      code: Number(HttpStatus[key as keyof typeof HttpStatus]),
       functionName: `Api${functionName}Response`
     };
   });

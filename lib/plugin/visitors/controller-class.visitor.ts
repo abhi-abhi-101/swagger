@@ -786,7 +786,7 @@ export class ControllerClassVisitor extends AbstractFileVisitor {
     metadata: ClassMetadata,
     options: PluginOptions
   ): ts.ObjectLiteralExpression {
-    let properties = [];
+    let properties: ts.PropertyAssignment[] = [];
 
     if (!options.readonly && !options.skipAutoHttpCode) {
       properties = properties.concat(

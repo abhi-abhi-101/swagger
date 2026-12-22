@@ -15,6 +15,10 @@ import {
   setMappedTypeClassName
 } from './mapped-types.utils.js';
 
+type WithMetadataFactory = {
+  [METADATA_FACTORY_NAME]?: () => Record<string, unknown>;
+};
+
 const modelPropertiesAccessor = new ModelPropertiesAccessor();
 
 /**
@@ -67,8 +71,10 @@ export function OmitType<T, K extends keyof T>(
       );
     });
 
-    if (OmitTypeClass[METADATA_FACTORY_NAME]) {
-      const pluginMetadata = OmitTypeClass[METADATA_FACTORY_NAME]();
+    if ((OmitTypeClass as Type<unknown> & WithMetadataFactory)[METADATA_FACTORY_NAME]) {
+      const pluginMetadata = (
+        OmitTypeClass as Type<unknown> & WithMetadataFactory
+      )[METADATA_FACTORY_NAME]();
       Object.keys(pluginMetadata).forEach((key) => {
         if (!fields.includes(key)) {
           const decoratorFactory = ApiProperty(pluginMetadata[key]);

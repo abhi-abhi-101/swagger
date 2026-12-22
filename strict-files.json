@@ -1,1 +1,1 @@
-{ "noImplicitAny": ["lib/plugin/merge-options.ts"], "strictNullChecks": [] }
+{ "noImplicitAny": ["lib/plugin/merge-options.ts"], "strictNullChecks": ["lib/decorators/api-body.decorator.ts"] }

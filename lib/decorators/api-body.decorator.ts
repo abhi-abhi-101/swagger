@@ -43,7 +43,7 @@ const defaultBodyMetadata: ApiBodyMetadata = {
 export function ApiBody(options: ApiBodyOptions): MethodDecorator {
   const [type, isArray] = getTypeIsArrayTuple(
     (options as ApiBodyMetadata).type,
-    (options as ApiBodyMetadata).isArray
+    (options as ApiBodyMetadata).isArray!
   );
   const param: ApiBodyMetadata & Record<string, any> = {
     in: 'body',

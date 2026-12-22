@@ -59,7 +59,7 @@ export function ApiParam(
 
   const [type, isArray] = getTypeIsArrayTuple(
     (options as ApiParamMetadata).type,
-    undefined
+    false
   );
   if (isArray) {
     param.type = type;

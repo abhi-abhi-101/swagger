@@ -4,6 +4,10 @@ import { DECORATORS } from '../constants.js';
 import { ApiOperation } from '../decorators/api-operation.decorator.js';
 import { METADATA_FACTORY_NAME } from '../plugin/plugin-constants.js';
 
+type WithFactory = {
+  [METADATA_FACTORY_NAME]: () => Record<string, Record<string, unknown>>;
+};
+
 export const exploreApiOperationMetadata = (
   instance: object,
   prototype: Type<unknown>,
@@ -28,12 +32,12 @@ function applyMetadataFactory(prototype: Type<unknown>, instance: object) {
     ) {
       continue;
     }
-    const metadata = prototype.constructor[METADATA_FACTORY_NAME]();
+    const metadata = (prototype.constructor as Type<unknown> & WithFactory)[METADATA_FACTORY_NAME]();
     // The factory describes the methods its class declares, not the methods
     // of a subclass that override them.
     const methodKeys = Object.keys(metadata).filter(
       (key) =>
-        typeof instance[key] === 'function' &&
+        typeof (instance as Type<unknown> & Record<string, unknown>)[key] === 'function' &&
         Object.prototype.hasOwnProperty.call(prototype, key)
     );
 

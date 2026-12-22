@@ -1,5 +1,9 @@
 import { Type } from '@nestjs/common';
 
+declare namespace globalThis {
+  let Temporal: Record<string, unknown> | undefined;
+}
+
 const TEMPORAL_STRING_FORMATS: Record<string, string | undefined> = {
   Instant: 'date-time',
   PlainDate: 'date',
@@ -14,8 +18,8 @@ const TEMPORAL_STRING_FORMATS: Record<string, string | undefined> = {
 function getTemporalTypeName(
   type: Type<unknown> | Function | string
 ): string | undefined {
-  const temporal = (globalThis as { Temporal?: Record<string, unknown> })
-    .Temporal;
+  const temporal = globalThis
+        .Temporal;
   if (!temporal || typeof type !== 'function') {
     return undefined;
   }

@@ -1000,7 +1000,7 @@ export class ModelClassVisitor extends AbstractFileVisitor {
     node: ts.PropertyDeclaration | ts.PropertySignature,
     options: PluginOptions
   ): ts.PropertyAssignment[] {
-    const assignments = [];
+    const assignments: ts.PropertyAssignment[] = [];
     const decorators = ts.canHaveDecorators(node) && ts.getDecorators(node);
 
     if (!options.readonly) {
@@ -1012,7 +1012,7 @@ export class ModelClassVisitor extends AbstractFileVisitor {
         assignments,
         (decoratorRef: ts.Decorator) => {
           const decoratorArguments = getDecoratorArguments(decoratorRef);
-          const result = [];
+          const result: ts.PropertyAssignment[] = [];
 
           const argumentValue = head(decoratorArguments);
           if (!canReferenceNode(argumentValue, options)) {
@@ -1078,7 +1078,7 @@ export class ModelClassVisitor extends AbstractFileVisitor {
           assignments,
           (decoratorRef: ts.Decorator) => {
             const decoratorArguments = getDecoratorArguments(decoratorRef);
-            const result = [];
+            const result: ts.PropertyAssignment[] = [];
 
             const argumentValue = head(decoratorArguments);
             if (!canReferenceNode(argumentValue, options)) {
@@ -1145,7 +1145,7 @@ export class ModelClassVisitor extends AbstractFileVisitor {
       assignments,
       (decoratorRef: ts.Decorator) => {
         const decoratorArguments = getDecoratorArguments(decoratorRef);
-        const result = [];
+        const result: ts.PropertyAssignment[] = [];
 
         const minLength = head(decoratorArguments);
         if (!canReferenceNode(minLength, options)) {

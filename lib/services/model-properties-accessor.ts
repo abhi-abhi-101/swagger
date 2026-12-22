@@ -6,6 +6,10 @@ import { DECORATORS } from '../constants.js';
 import { createApiPropertyDecorator } from '../decorators/api-property.decorator.js';
 import { METADATA_FACTORY_NAME } from '../plugin/plugin-constants.js';
 
+type WithMetadataFactory = {
+  [METADATA_FACTORY_NAME]?: () => Record<string, unknown>;
+};
+
 export class ModelPropertiesAccessor {
   getModelProperties(prototype: Type<unknown>): string[] {
     const properties =
@@ -15,7 +19,11 @@ export class ModelPropertiesAccessor {
     return properties
       .filter(isString)
       .filter(
-        (key: string) => key.charAt(0) === ':' && !isFunction(prototype[key])
+        (key: string) =>
+          key.charAt(0) === ':' &&
+          !isFunction(
+            (prototype as Type<unknown> & Record<string, unknown>)[key]
+          )
       )
       .map((key: string) => key.slice(1))
       .filter((key: string) => !this.isHiddenProperty(prototype, key));
@@ -195,11 +203,13 @@ export class ModelPropertiesAccessor {
           current.constructor,
           METADATA_FACTORY_NAME
         )
-          ? current.constructor[METADATA_FACTORY_NAME]()[key]
+          ? (
+              current.constructor as Function & WithMetadataFactory
+            )[METADATA_FACTORY_NAME]?.()[key]
           : undefined;
       if (pluginMetadata) {
         return {
-          ...pluginMetadata,
+          ...(pluginMetadata as Record<string, unknown>),
           ...this.getDecoratedInheritedOptions(current, key)
         };
       }
@@ -250,7 +260,9 @@ export class ModelPropertiesAccessor {
       ) {
         continue;
       }
-      const metadata = prototype.constructor[METADATA_FACTORY_NAME]();
+      const metadata = (
+        prototype.constructor as Function & WithMetadataFactory
+      )[METADATA_FACTORY_NAME]?.() ?? {};
       const properties = Object.keys(metadata);
       properties.forEach((key) => {
         // An ancestor's factory must not republish a property that the class

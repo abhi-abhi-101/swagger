@@ -12,9 +12,9 @@ const swaggerTypesMapper = new SwaggerTypesMapper();
  */
 export function isScalarType(type: unknown): boolean {
   return (
-    isBuiltInType(type as Function) ||
+    isBuiltInType(type as Function | string) ||
     isPrimitiveTypeName(type) ||
-    isDateCtor(type as Function) ||
+    isDateCtor(type as Function | string) ||
     type === BigInt
   );
 }

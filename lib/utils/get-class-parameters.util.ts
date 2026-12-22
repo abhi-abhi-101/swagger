@@ -8,16 +8,19 @@ import { isSameParameter } from './is-same-parameter.util.js';
  * replaces the inherited ones, while the precedence between two params
  * declared on one class is kept.
  */
-export function getClassParameters(metakey: string, metatype: Function): any[] {
-  const parameters: any[] = Reflect.getMetadata(metakey, metatype) ?? [];
+export function getClassParameters<T extends { in?: string; name?: string | number | object } = any>(
+  metakey: string,
+  metatype: Function
+): T[] {
+  const parameters: T[] = Reflect.getMetadata(metakey, metatype) ?? [];
   if (parameters.length === 0) {
     return parameters;
   }
   const base = Object.getPrototypeOf(metatype);
-  const inherited: any[] = Reflect.getMetadata(metakey, base) ?? [];
+  const inherited: T[] = Reflect.getMetadata(metakey, base) ?? [];
   const own = parameters.filter((param) => !inherited.includes(param));
   return [
-    ...getClassParameters(metakey, base).filter(
+    ...getClassParameters<T>(metakey, base).filter(
       (param) => !own.some((ownParam) => isSameParameter(ownParam, param))
     ),
     ...own

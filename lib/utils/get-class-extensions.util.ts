@@ -8,7 +8,7 @@ import { DECORATORS } from '../constants.js';
  */
 export function getClassExtensions(
   metatype: Function | undefined
-): Record<string, any> {
+): Record<string, unknown> {
   if (!metatype || metatype === Function.prototype) {
     return {};
   }

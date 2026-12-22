@@ -67,6 +67,8 @@ import {
   SchemaObject
 } from './interfaces/open-api-spec.interface.js';
 import { StandardSchemaConverter } from './interfaces/swagger-document-options.interface.js';
+
+type PrototypeWithMethod = Type<unknown> & Record<string, Function>;
 import { MimetypeContentWrapper } from './services/mimetype-content-wrapper.js';
 import {
   FactoriesNeededByResponseFactory,
@@ -212,7 +214,12 @@ export class SwaggerExplorer {
     const methodNames = this.metadataScanner
       .getAllMethodNames(prototype)
       .filter((name) =>
-        this.isEndpointIncluded(instance, prototype, prototype[name], options)
+        this.isEndpointIncluded(
+          instance,
+          prototype,
+          (prototype as PrototypeWithMethod)[name],
+          options
+        )
       );
     // Exploring class-level metadata registers the schemas it refers to, so
     // skip controllers that do not contribute any endpoint to the document
@@ -230,7 +237,7 @@ export class SwaggerExplorer {
     this.registerExtraModels(ctrlExtraModels);
 
     const denormalizedPaths = methodNames.map((name): DenormalizedDoc[] => {
-      const targetCallback = prototype[name];
+      const targetCallback = (prototype as PrototypeWithMethod)[name];
       const ctrlExtraModels = exploreApiExtraModelsMetadata(
         instance,
         prototype,
@@ -674,31 +681,31 @@ export class SwaggerExplorer {
   }
 
   private deepMergeMetadata(
-    globalValue: Record<string, any> | Array<any>,
-    methodValue: Record<string, any> | Array<any>,
+    globalValue: Record<string, unknown> | Array<unknown>,
+    methodValue: Record<string, unknown> | Array<unknown>,
     maxDepth: number,
     currentDepthLevel = 0
-  ) {
+  ): Record<string, unknown> | Array<unknown> {
     if (currentDepthLevel === maxDepth) {
       return this.mergeValues(globalValue, methodValue);
     }
-    return mapValues(methodValue, (value, key) => {
-      if (key in globalValue) {
+    return mapValues(methodValue, (value, key): unknown => {
+      if (key in (globalValue as Record<string, unknown>)) {
         if (key === 'parameters') {
           return this.mergeParameters(
-            (globalValue as Record<string, any>)[key],
-            value as any[]
+            (globalValue as Record<string, unknown>)[key] as Array<Record<string, unknown>>,
+            (methodValue as Record<string, unknown>)[key] as Array<Record<string, unknown>>
           );
         }
         return this.deepMergeMetadata(
-          (globalValue as Record<string, any>)[key],
-          (methodValue as Record<string, any>)[key],
+          (globalValue as Record<string, unknown>)[key] as Record<string, unknown> | Array<unknown>,
+          (methodValue as Record<string, unknown>)[key] as Record<string, unknown> | Array<unknown>,
           maxDepth,
           currentDepthLevel + 1
         );
       }
       return value;
-    });
+    }) as Record<string, unknown> | Array<unknown>;
   }
 
   /**

@@ -15,7 +15,7 @@ export function buildSwaggerInitJS(
   const { swaggerOptions = {}, swaggerUrl } = customOptions;
   const swaggerInitOptions = {
     swaggerDoc,
-    swaggerUrl,
+    swaggerUrl: swaggerUrl as string,
     customOptions: swaggerOptions
   };
 

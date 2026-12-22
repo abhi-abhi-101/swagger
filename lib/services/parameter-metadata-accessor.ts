@@ -44,7 +44,7 @@ export class ParameterMetadataAccessor {
     instance: object,
     prototype: Type<unknown>,
     method: Function
-  ): ParamsWithType {
+  ): ParamsWithType | undefined {
     const types: Type<unknown>[] = Reflect.getMetadata(
       PARAMTYPES_METADATA,
       instance,
@@ -77,7 +77,7 @@ export class ParameterMetadataAccessor {
         in: this.mapParamType(key)
       })),
       excludePredicate as Function
-    );
+    ) as ParamsWithType;
     return !isEmpty(parameters) ? (parameters as ParamsWithType) : undefined;
   }
 

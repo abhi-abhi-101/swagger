@@ -21,9 +21,11 @@ import { OpenAPIObject } from './interfaces/index.js';
 import {
   ExtensionLocation,
   ExternalDocumentationObject,
+  InfoObject,
   ParameterObject,
   SecurityRequirementObject,
   SecuritySchemeObject,
+  ServerObject,
   ServerVariableObject,
   TagObject
 } from './interfaces/open-api-spec.interface.js';
@@ -105,7 +107,9 @@ export class DocumentBuilder {
         if (alreadyDefinedKeysForServerEntry.includes(key)) continue;
 
         const extraFieldValue = serverExtraProperties[key];
-        serverObjDef[key] = extraFieldValue;
+        (
+          serverObjDef as ServerObject & Record<string, unknown>
+        )[key] = extraFieldValue;
       }
     }
 
@@ -162,9 +166,15 @@ export class DocumentBuilder {
     }
 
     if (location === 'root') {
-      this.document[extensionKey] = clone(extensionProperties);
+      (
+        this.document as Omit<OpenAPIObject, 'paths'> &
+          GlobalMetadataHost &
+          Record<string, unknown>
+      )[extensionKey] = clone(extensionProperties);
     } else {
-      this.document[location][extensionKey] = clone(extensionProperties);
+      (this.document[location] as unknown as Record<string, unknown>)[
+        extensionKey
+      ] = clone(extensionProperties);
     }
 
     return this;

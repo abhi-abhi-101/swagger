@@ -17,6 +17,10 @@ import {
   setMappedTypeClassName
 } from './mapped-types.utils.js';
 
+type WithFactory = {
+  [METADATA_FACTORY_NAME]?: () => Record<string, Record<string, unknown>>;
+};
+
 const modelPropertiesAccessor = new ModelPropertiesAccessor();
 
 /**
@@ -67,8 +71,8 @@ export function PartialType<T>(
     clonePluginMetadataFactory(
       PartialTypeClass as Type<unknown>,
       classRef.prototype,
-      (metadata: Record<string, any>) =>
-        mapValues(metadata, (item) => ({ ...item, required: false }))
+      (metadata: Record<string, unknown>) =>
+        mapValues(metadata, (item) => ({ ...(item as Record<string, unknown>), required: false }))
     );
 
     fields.forEach((key) => {
@@ -89,8 +93,10 @@ export function PartialType<T>(
       );
     });
 
-    if (PartialTypeClass[METADATA_FACTORY_NAME]) {
-      const pluginMetadata = PartialTypeClass[METADATA_FACTORY_NAME]();
+    if ((PartialTypeClass as Type<unknown> & WithFactory)[METADATA_FACTORY_NAME]) {
+      const pluginMetadata = (
+        PartialTypeClass as Type<unknown> & WithFactory
+      )[METADATA_FACTORY_NAME]();
       const pluginFields = Object.keys(pluginMetadata);
       pluginFields.forEach((key) => {
         if (!fields.includes(key)) {

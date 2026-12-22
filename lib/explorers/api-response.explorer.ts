@@ -18,6 +18,10 @@ import {
 } from '../services/response-object-factory.js';
 import { mergeAndUniq } from '../utils/merge-and-uniq.util.js';
 
+type WithFactory = {
+  [METADATA_FACTORY_NAME]?: () => Record<string, Record<string, unknown> & { responses?: ApiResponseMetadata[]; status?: number }>;
+};
+
 export const exploreGlobalApiResponseMetadata = (
   schemas: Record<string, SchemaObject>,
   responseObjectFactory: ResponseObjectFactory,
@@ -167,12 +171,19 @@ function applyMetadataFactory(prototype: Type<unknown>, instance: object) {
     ) {
       continue;
     }
-    const metadata = prototype.constructor[METADATA_FACTORY_NAME]();
+    const factoryFn = (
+      prototype.constructor as Type<unknown> & WithFactory
+    )[METADATA_FACTORY_NAME];
+    if (!factoryFn) {
+      continue;
+    }
+    const metadata = factoryFn();
     // The factory describes the methods its class declares, not the methods
     // of a subclass that override them.
     const methodKeys = Object.keys(metadata).filter(
       (key) =>
-        typeof instance[key] === 'function' &&
+        typeof (instance as Type<unknown> & Record<string, unknown>)[key] ===
+          'function' &&
         Object.prototype.hasOwnProperty.call(prototype, key)
     );
     methodKeys.forEach((key) => {
@@ -183,13 +194,15 @@ function applyMetadataFactory(prototype: Type<unknown>, instance: object) {
         description,
         responses = [],
         ...meta
-      } = metadata[key];
+      } = metadata[key] as Record<string, unknown> & { responses?: ApiResponseMetadata[]; status?: number };
 
       if (Object.keys(meta).length === 0 && responses.length === 0) {
         return;
       }
       if (meta.status === undefined) {
-        meta.status = getStatusCode(prototype[key]);
+        meta.status = getStatusCode(
+          (prototype as Type<unknown> & Record<string, Function>)[key]
+        );
       }
       const descriptor = Object.getOwnPropertyDescriptor(prototype, key);
       const existing = Reflect.getMetadata(
@@ -207,7 +220,7 @@ function applyMetadataFactory(prototype: Type<unknown>, instance: object) {
         );
     });
   } while (
-    (prototype = Reflect.getPrototypeOf(prototype) as Type<any>) &&
+    (prototype = Reflect.getPrototypeOf(prototype) as Type<unknown>) &&
     prototype !== Object.prototype &&
     prototype
   );

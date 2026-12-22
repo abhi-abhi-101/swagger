@@ -31,6 +31,10 @@ const deepPartialValidateIfDefinedCache = new Map<
   Type<unknown>
 >();
 
+type WithMetadataFactory = {
+  [METADATA_FACTORY_NAME]?: () => Record<string, unknown>;
+};
+
 /**
  * Returns true when `typeRef` is a class whose prototype carries swagger
  * model-property metadata — i.e. it is a DTO class, not a primitive
@@ -65,7 +69,7 @@ function isDtoClass(typeRef: unknown): typeRef is Type<unknown> {
   // its own; its properties only exist in the generated metadata factory, which
   // is not applied to the prototype until the schema is explored.
   return (
-    typeof (typeRef as Type<unknown>)[METADATA_FACTORY_NAME] === 'function'
+    typeof (typeRef as Type<unknown> & WithMetadataFactory)[METADATA_FACTORY_NAME] === 'function'
   );
 }
 
@@ -197,8 +201,8 @@ export function DeepPartialType<T>(
       applyDeepPartialProperty(metadata, key);
     });
 
-    if (DeepPartialTypeClass[METADATA_FACTORY_NAME]) {
-      const pluginMetadata = DeepPartialTypeClass[METADATA_FACTORY_NAME]();
+    if ((DeepPartialTypeClass as Type<unknown> & WithMetadataFactory)[METADATA_FACTORY_NAME]) {
+      const pluginMetadata = (DeepPartialTypeClass as Type<unknown> & WithMetadataFactory)[METADATA_FACTORY_NAME]();
       const pluginFields = Object.keys(pluginMetadata);
       pluginFields.forEach((key) => {
         if (!fields.includes(key)) {

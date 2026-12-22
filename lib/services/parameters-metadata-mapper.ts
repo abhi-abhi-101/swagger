@@ -18,7 +18,7 @@ export class ParametersMetadataMapper {
   transformModelToProperties(
     parameters: ParamsWithType
   ): ParamWithTypeMetadata[] {
-    const properties = flatMap(parameters, (param: ParamWithTypeMetadata) => {
+    const properties = flatMap(parameters, (param: ParamWithTypeMetadata | undefined) => {
       if (!param) {
         return undefined;
       }
@@ -48,7 +48,7 @@ export class ParametersMetadataMapper {
         this.mergeImplicitWithExplicit(key, prototype, param)
       );
     });
-    return properties.filter(identity);
+    return properties.filter(identity) as ParamWithTypeMetadata[];
   }
 
   mergeImplicitWithExplicit(

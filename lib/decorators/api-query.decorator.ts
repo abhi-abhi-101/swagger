@@ -63,7 +63,7 @@ export function ApiQuery(
   const apiQueryMetadata = options as ApiQueryMetadata;
   const [type, isArray] = getTypeIsArrayTuple(
     apiQueryMetadata.type,
-    apiQueryMetadata.isArray
+    apiQueryMetadata.isArray ?? false
   );
 
   const param: ApiQueryMetadata & Record<string, any> = {

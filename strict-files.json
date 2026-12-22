@@ -1,1 +1,1 @@
-{ "noImplicitAny": ["lib/plugin/merge-options.ts", "lib/decorators/api-response.decorator.ts", "lib/explorers/api-operation.explorer.ts"], "strictNullChecks": [] }
+{ "noImplicitAny": ["lib/plugin/merge-options.ts", "lib/decorators/api-response.decorator.ts", "lib/explorers/api-operation.explorer.ts"], "strictNullChecks": ["lib/decorators/api-param.decorator.ts"] }

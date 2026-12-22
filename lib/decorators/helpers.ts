@@ -1,5 +1,6 @@
 import { METHOD_METADATA } from '@nestjs/common/constants.js';
 import { isConstructor } from '@nestjs/common/utils/shared.utils.js';
+import type { Type } from '@nestjs/common';
 import isArray from 'es-toolkit/compat/isArray';
 import isString from 'es-toolkit/compat/isString';
 import isUndefined from 'es-toolkit/compat/isUndefined';
@@ -10,6 +11,10 @@ import { DECORATORS } from '../constants.js';
 import { METADATA_FACTORY_NAME } from '../plugin/plugin-constants.js';
 import { getEnumType } from '../utils/enum.utils.js';
 import { isBuiltInType } from '../utils/is-built-in-type.util.js';
+
+type WithFactory = {
+  [METADATA_FACTORY_NAME]?: () => Record<string | symbol, { type?: unknown }>;
+};
 
 export function createMethodDecorator<T = any>(
   metakey: string,
@@ -82,7 +87,7 @@ export function createPropertyDecorator<T extends Record<string, any> = any>(
       );
       if (!ownExistingMetadata && newMetadata.type === undefined) {
         const designType =
-          target?.constructor?.[METADATA_FACTORY_NAME]?.()[propertyKey]?.type ??
+          (target?.constructor as Type<unknown> & WithFactory)?.[METADATA_FACTORY_NAME]?.()[propertyKey]?.type ??
           Reflect.getMetadata('design:type', target, propertyKey);
         if (replacesInheritedType(existingMetadata, designType)) {
           newMetadata.type = designType;
@@ -117,7 +122,7 @@ export function createPropertyDecorator<T extends Record<string, any> = any>(
       );
     } else {
       const type =
-        target?.constructor?.[METADATA_FACTORY_NAME]?.()[propertyKey]?.type ??
+        (target?.constructor as Type<unknown> & WithFactory)?.[METADATA_FACTORY_NAME]?.()[propertyKey]?.type ??
         Reflect.getMetadata('design:type', target, propertyKey);
 
       Reflect.defineMetadata(

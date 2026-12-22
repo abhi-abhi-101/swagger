@@ -54,6 +54,10 @@ function isDecorated(prototype: object, propertyKey: string): boolean {
   return false;
 }
 
+type WithMetadataFactory = {
+  [METADATA_FACTORY_NAME]?: () => Record<string, unknown>;
+};
+
 /**
  * Returns the CLI plugin metadata that a class and its ancestors declare,
  * without the properties hidden from the class.
@@ -64,7 +68,9 @@ function getPluginMetadata(classRef: Type): Record<string, any> {
     PluginMetadataHolder as Type<unknown>,
     classRef.prototype
   );
-  return PluginMetadataHolder[METADATA_FACTORY_NAME]?.() ?? {};
+  return (
+    PluginMetadataHolder as Type<unknown> & WithMetadataFactory
+  )[METADATA_FACTORY_NAME]?.() ?? {};
 }
 
 /**
